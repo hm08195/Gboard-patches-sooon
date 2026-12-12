@@ -1,6 +1,8 @@
 package dev.jason.gboardpatches.patches.gboard.shared.runtimeabi
 
 internal enum class RuntimeCallId(internal val encodedAbi: String) {
+    KEYPRESS_GLOW_RUNTIME_ON_BIND("Ldev/jason/gboardpatches/extension/keypressglow/GboardKeypressGlowLifecycleRuntime;->onKeyBound(Landroid/view/View;)V"),
+
     EMOJI_KITCHEN_BROWSE_RUNTIME_APPLY_FLAG_VALUE("Ldev/jason/gboardpatches/extension/emojikitchenbrowse/GboardEmojiKitchenBrowsePolicy;->applyFlagValue(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"),
     EDGE_TO_EDGE_KEYBOARD_RUNTIME_APPLY_FLAG_VALUE("Ldev/jason/gboardpatches/extension/edgetoedgekeyboard/GboardEdgeToEdgeKeyboardPolicy;->applyFlagValue(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"),
     GBOARD_DATA_BACKUP_RUNTIME_APPLY_FLAG_VALUE("Ldev/jason/gboardpatches/extension/backuprestore/gboarddata/GboardDataBackupFlagRuntime;->applyFlagValue(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"),

@@ -467,6 +467,24 @@ val gboardFrostedGlassPatch = gboardPublicResourcePatch(
 }
 
 @Suppress("unused")
+val gboardKeypressGlowPatch = gboardPublicResourcePatch(
+    featureId = "keypress_glow",
+    name = "Keypress Glow",
+    description = "按下按鍵時顯示跟隨鍵盤主題色的光暈脈動效果，並可調整強度與顏色。\\n" +
+        "Shows a glow pulse in the keyboard's accent color on every key press, with " +
+        "adjustable intensity and color.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_GBOARD)
+
+    dependsOn(
+        gboardPatchesSettingsPatch,
+        gboardKeypressGlowFeatureMarkerPatch,
+        gboardKeypressGlowBindPatch,
+    )
+}
+
+@Suppress("unused")
 val gboardAccessPointCountPatch = gboardPublicResourcePatch(
     featureId = "access_point_count",
     name = "Top Toolbar Item Count",
@@ -935,6 +953,7 @@ object GboardPublishedPatchCatalog {
         gboardAccessibilityLayoutPatch,
         gboardRoundedKeyboardPanelPatch,
         gboardFrostedGlassPatch,
+        gboardKeypressGlowPatch,
         gboardAccessPointCountPatch,
         gboardCloseProactiveSuggestionsPatch,
         gboardCustomThemePatch,

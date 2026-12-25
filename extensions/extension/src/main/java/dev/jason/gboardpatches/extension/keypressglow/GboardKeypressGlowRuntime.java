@@ -11,6 +11,9 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 import androidx.appcompat.app.AlertDialog;
 
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
@@ -23,7 +26,7 @@ import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
  * no dependency on Gboard internals beyond the View it is handed.
  */
 final class GboardKeypressGlowRuntime {
-    private static final int OVERLAY_TAG_KEY = "jasondev_keypress_glow_overlay".hashCode();
+    private static final Map<View, View> OVERLAYS = new WeakHashMap<>();
     private static final int[] SWATCHES = {
             0xFF4FC3F7, 0xFF81C784, 0xFFFFB74D, 0xFFE57373, 0xFFBA68C8, 0xFFFFFFFF,
     };
@@ -73,9 +76,11 @@ final class GboardKeypressGlowRuntime {
     }
 
     private static View overlayFor(View view) {
-        Object tagged = view.getTag(OVERLAY_TAG_KEY);
-        if (tagged instanceof View) {
-            return (View) tagged;
+        synchronized (OVERLAYS) {
+            View existing = OVERLAYS.get(view);
+            if (existing != null) {
+                return existing;
+            }
         }
 
         View overlay = new View(view.getContext());
@@ -94,7 +99,9 @@ final class GboardKeypressGlowRuntime {
             view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or_, ob) ->
                     overlay.layout(l, t, r, b));
         }
-        view.setTag(OVERLAY_TAG_KEY, overlay);
+        synchronized (OVERLAYS) {
+            OVERLAYS.put(view, overlay);
+        }
         return overlay;
     }
 

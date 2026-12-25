@@ -7,14 +7,9 @@ import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.widget.SeekBar;
 
 import java.util.Map;
 import java.util.WeakHashMap;
-
-import androidx.appcompat.app.AlertDialog;
 
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
 
@@ -27,9 +22,6 @@ import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
  */
 final class GboardKeypressGlowRuntime {
     private static final Map<View, View> OVERLAYS = new WeakHashMap<>();
-    private static final int[] SWATCHES = {
-            0xFF4FC3F7, 0xFF81C784, 0xFFFFB74D, 0xFFE57373, 0xFFBA68C8, 0xFFFFFFFF,
-    };
 
     private GboardKeypressGlowRuntime() {
     }
@@ -127,61 +119,5 @@ final class GboardKeypressGlowRuntime {
         return null;
     }
 
-    /**
-     * Self-contained settings dialog: built entirely from plain widgets, so it needs no
-     * resource IDs from the real Gboard APK or from the project's own Patches settings
-     * screen. Nothing currently calls this -- wiring an actual entry point (a toolbar
-     * access-point icon, a row in the Patches settings screen) is a separate follow-up.
-     */
-    static void showSettingsDialog(Context context) {
-        SharedPreferences preferences = GboardPatchesSettings.preferencesOrNull(context);
-        if (preferences == null) {
-            return;
-        }
 
-        float density = context.getResources().getDisplayMetrics().density;
-        int pad = (int) (16 * density);
-
-        LinearLayout root = new LinearLayout(context);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(pad, pad, pad, 0);
-
-        SeekBar seekBar = new SeekBar(context);
-        seekBar.setMax(100);
-        seekBar.setProgress(GboardKeypressGlowSettings.readIntensity(preferences));
-        root.addView(seekBar);
-
-        LinearLayout swatchRow = new LinearLayout(context);
-        swatchRow.setOrientation(LinearLayout.HORIZONTAL);
-        swatchRow.setPadding(0, pad, 0, 0);
-        int swatchSize = (int) (40 * density);
-        for (int color : SWATCHES) {
-            FrameLayout swatch = new FrameLayout(context);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(swatchSize, swatchSize);
-            lp.setMarginEnd(pad / 2);
-            swatch.setLayoutParams(lp);
-            GradientDrawable dot = new GradientDrawable();
-            dot.setShape(GradientDrawable.OVAL);
-            dot.setColor(color);
-            swatch.setBackground(dot);
-            swatch.setOnClickListener(v -> preferences.edit()
-                    .putInt(GboardKeypressGlowSettings.PREF_KEY_CUSTOM_COLOR, color)
-                    .putBoolean(GboardKeypressGlowSettings.PREF_KEY_USE_ACCENT_COLOR, false)
-                    .apply());
-            swatchRow.addView(swatch);
-        }
-        root.addView(swatchRow);
-
-        new AlertDialog.Builder(context)
-                .setTitle("Keypress glow")
-                .setView(root)
-                .setPositiveButton("Done", (dialog, which) -> preferences.edit()
-                        .putInt(GboardKeypressGlowSettings.PREF_KEY_INTENSITY, seekBar.getProgress())
-                        .apply())
-                .setNeutralButton("Match keyboard accent", (dialog, which) -> preferences.edit()
-                        .putBoolean(GboardKeypressGlowSettings.PREF_KEY_USE_ACCENT_COLOR, true)
-                        .apply())
-                .setNegativeButton("Cancel", null)
-                .show();
-    }
 }

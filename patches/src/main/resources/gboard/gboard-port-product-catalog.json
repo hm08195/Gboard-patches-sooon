@@ -1,7 +1,7 @@
 {
   "$schema": "gboard-port-product-catalog.schema.json",
   "format": "gboard-port-product-catalog.v1",
-  "catalog_version": "1.26.0",
+  "catalog_version": "1.27.0",
   "composition": {
     "selected_only_call_chain": true,
     "runtime_feature_mask": false
@@ -2286,6 +2286,37 @@
           "runtime_calls": [
             "ZHUYIN_SLIDE_RUNTIME_MAYBE_CAPTURE_AND_SHOULD_SUPPRESS_RETARGET",
             "ZHUYIN_SLIDE_RUNTIME_CLEAR_POINTER_STATE"
+          ]
+        }
+      ]
+    },
+    {
+      "feature_id": "keypress_glow",
+      "public_patch_name": "Keypress Glow",
+      "feature_marker": "dev.jason.gboardpatches.feature.keypress_glow",
+      "target_family_ids": [
+        "softkey.bind"
+      ],
+      "migration_scope": "version-sensitive",
+      "consumer_files": [
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/keypressglow/GboardKeypressGlowFeatureMarkerPatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/keypressglow/GboardKeypressGlowBindPatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/registry/GboardPatchRegistry.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/shared/runtimeabi/RuntimeAbi.kt",
+        "extensions/extension/src/main/java/dev/jason/gboardpatches/extension/keypressglow/GboardKeypressGlowLifecycleRuntime.java",
+        "extensions/extension/src/main/java/dev/jason/gboardpatches/extension/keypressglow/GboardKeypressGlowRuntime.java"
+      ],
+      "contributions": [
+        {
+          "contribution_id": "keypress_glow.bind",
+          "anchor_family_id": "soft_key_bind",
+          "phase": "before_stock",
+          "order": 550,
+          "required_bindings": [
+            "soft_key_bind"
+          ],
+          "runtime_calls": [
+            "KEYPRESS_GLOW_RUNTIME_ON_BIND"
           ]
         }
       ]

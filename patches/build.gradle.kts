@@ -195,10 +195,10 @@ patches {
     about {
         name = "Gboard Patches"
         description = "Morphe patches for Gboard."
-        source = "https://github.com/jasonwu1994/gboard-patches"
-        author = "Jason Wu"
-        contact = "https://github.com/jasonwu1994/gboard-patches/issues"
-        website = "https://github.com/jasonwu1994/gboard-patches"
+        source = "https://github.com/hm08195/Gboard-patches-sooon"
+        author = "hm08195"
+        contact = "https://github.com/hm08195/Gboard-patches-sooon/issues"
+        website = "https://github.com/hm08195/Gboard-patches-sooon"
         license = "GPLv3"
     }
 }

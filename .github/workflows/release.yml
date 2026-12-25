@@ -1,14 +1,16 @@
-name: Release from tag
+name: Build and publish Morphe patch bundle
 
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
 
 jobs:
   release:
-    name: Release
+    name: Build and publish
     permissions:
       contents: write
       packages: read
@@ -31,24 +33,19 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Build
+      - name: Build patch bundle and generate Morphe patch list
         env:
           GITHUB_ACTOR: ${{ github.repository_owner }}
           GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN }}
         run: ./gradlew :patches:buildAndroid generatePatchesList
 
-      - name: Validate synced release metadata
+      - name: Validate release metadata
         id: metadata
         shell: pwsh
         env:
           REPO_SLUG: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          $tag = $env:GITHUB_REF_NAME
-          if (-not $tag.StartsWith("v")) {
-              throw "Release tag must start with 'v'."
-          }
-
-          $expectedVersion = $tag.Substring(1)
           $gradleText = Get-Content -LiteralPath "gradle.properties" -Raw
           $match = [regex]::Match($gradleText, '(?m)^\s*version\s*=\s*([^\r\n#]+?)\s*$')
           if (-not $match.Success) {
@@ -56,8 +53,9 @@ jobs:
           }
 
           $actualVersion = $match.Groups[1].Value.Trim()
-          if ($actualVersion -ne $expectedVersion) {
-              throw "Tag version '$expectedVersion' does not match gradle.properties version '$actualVersion'."
+          $tag = "v$actualVersion"
+          if ($env:REF_NAME.StartsWith("v") -and $env:REF_NAME -ne $tag) {
+              throw "Pushed tag '$env:REF_NAME' does not match expected tag '$tag'."
           }
 
           $bundle = Get-Content -LiteralPath "patches-bundle.json" -Raw | ConvertFrom-Json
@@ -66,31 +64,33 @@ jobs:
           }
 
           $expectedDownloadUrl = "https://github.com/$($env:REPO_SLUG)/releases/download/$tag/patches-$actualVersion.mpp"
-
           if ([string]$bundle.download_url -ne $expectedDownloadUrl) {
               throw "patches-bundle.json download_url does not match expected public release URL."
           }
           if (-not [string]::IsNullOrEmpty([string]$bundle.signature_download_url)) {
-              throw "patches-bundle.json signature_download_url must be empty for the public repo."
+              throw "patches-bundle.json signature_download_url must be empty for this release."
+          }
+
+          $mppPath = "patches/build/libs/patches-$actualVersion.mpp"
+          if (-not (Test-Path -LiteralPath $mppPath)) {
+              throw "Expected patch bundle was not produced: $mppPath"
           }
 
           "version=$actualVersion" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
 
       - name: Prepare release notes
         shell: pwsh
         run: |
           $bundle = Get-Content -LiteralPath "patches-bundle.json" -Raw | ConvertFrom-Json
-          $notes = [string]$bundle.description
-          if ([string]::IsNullOrWhiteSpace($notes)) {
-              $notes = "Public mirror release for $env:GITHUB_REF_NAME."
-          }
-          Set-Content -LiteralPath "release-notes.md" -Value $notes -Encoding utf8
+          Set-Content -LiteralPath "release-notes.md" -Value ([string]$bundle.description) -Encoding utf8
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ steps.metadata.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           body_path: release-notes.md
-          prerelease: ${{ contains(github.ref_name, '-dev.') }}
+          prerelease: ${{ contains(steps.metadata.outputs.tag, '-dev.') }}
           files: |
             patches/build/libs/patches-${{ steps.metadata.outputs.version }}.mpp

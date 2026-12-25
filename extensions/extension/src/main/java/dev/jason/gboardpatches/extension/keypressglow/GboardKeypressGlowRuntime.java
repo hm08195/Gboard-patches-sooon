@@ -88,7 +88,11 @@ final class GboardKeypressGlowRuntime {
             int index = parent.indexOfChild(view);
             ViewGroup.LayoutParams lp = new ViewGroup.LayoutParams(view.getWidth(), view.getHeight());
             parent.addView(overlay, Math.min(index + 1, parent.getChildCount()), lp);
-            view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or_, ob) -> overlay.layout(l, t, r, b));
+            // The key may already be laid out when its bind callback runs.
+            // Position the overlay immediately, then keep it aligned on later layouts.
+            overlay.layout(view.getLeft(), view.getTop(), view.getRight(), view.getBottom());
+            view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or_, ob) ->
+                    overlay.layout(l, t, r, b));
         }
         view.setTag(OVERLAY_TAG_KEY, overlay);
         return overlay;

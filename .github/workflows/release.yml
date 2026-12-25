@@ -36,7 +36,9 @@ jobs:
       - name: Build patch bundle and generate Morphe patch list
         env:
           GITHUB_ACTOR: ${{ github.repository_owner }}
-          GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN }}
+          # Prefer a dedicated package token when configured; otherwise use the
+          # repository-scoped Actions token (requires package access for this repo).
+          GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN || github.token }}
         run: ./gradlew :patches:buildAndroid generatePatchesList
 
       - name: Validate release metadata
